@@ -1,0 +1,1463 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced Level Revision Reading IELTS 3</title>
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #fdf2f8 0%, #eff6ff 50%, #f0fdf4 100%);
+      --card-bg: #ffffff;
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --accent-sky: #e0f2fe;
+      --accent-sky-text: #075985;
+      --accent-amber: #fef3c7;
+      --accent-amber-text: #92400e;
+      --accent-mint: #d1fae5;
+      --accent-mint-text: #065f46;
+      --text-main: #0f172a;
+      --text-sub: #334155;
+      --text-muted: #64748b;
+      --border: #cbd5e1;
+      --correct: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong: #dc2626;
+      --wrong-bg: #fef2f2;
+      --shadow: 0 18px 40px -12px rgba(15, 23, 42, 0.14);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Arial, sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 14px;
+      line-height: 1.5;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 820px;
+    }
+
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: clamp(1.1rem, 2.5vw, 1.4rem);
+      font-weight: 800;
+      color: #1e1b4b;
+      letter-spacing: -0.01em;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 1rem;
+      font-weight: 700;
+      color: #1e293b;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+
+    .status-pill.review-mode {
+      background: var(--accent-amber);
+      border-color: #f59e0b;
+      color: var(--accent-amber-text);
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 18px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #6366f1, #38bdf8, #34d399);
+      border-radius: 999px;
+      transition: width 0.35s ease;
+    }
+
+    .progress-fill.review-fill {
+      background: linear-gradient(90deg, #f59e0b, #fb7185);
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      border: 2px solid rgba(255, 255, 255, 0.9);
+      padding: clamp(24px, 4vw, 40px);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Start Screen */
+    .start-screen {
+      text-align: center;
+    }
+
+    .badge-hero {
+      display: inline-block;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-weight: 800;
+      font-size: 0.92rem;
+      padding: 8px 18px;
+      border-radius: 999px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .start-screen h1 {
+      font-size: clamp(1.75rem, 4vw, 2.4rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 12px;
+      line-height: 1.2;
+    }
+
+    .start-desc {
+      font-size: 1.12rem;
+      color: var(--text-sub);
+      max-width: 620px;
+      margin: 0 auto 24px;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 14px;
+      margin-bottom: 28px;
+      text-align: left;
+    }
+
+    .info-box {
+      background: #f8fafc;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+
+    .info-box strong {
+      display: block;
+      font-size: 1rem;
+      color: #1e293b;
+      margin-bottom: 4px;
+    }
+
+    .info-box span {
+      font-size: 0.94rem;
+      color: var(--text-muted);
+    }
+
+    /* Question Screen */
+    .meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.96rem;
+      font-weight: 700;
+    }
+
+    .tag-pos {
+      background: var(--primary-soft);
+      color: var(--primary);
+    }
+
+    .tag-hint {
+      background: var(--accent-sky);
+      color: var(--accent-sky-text);
+    }
+
+    .tag-review {
+      background: var(--accent-amber);
+      color: var(--accent-amber-text);
+    }
+
+    .meaning-box {
+      background: #f8fafc;
+      border-left: 6px solid #6366f1;
+      border-radius: 16px;
+      padding: 18px 22px;
+      margin-bottom: 18px;
+    }
+
+    .meaning-label {
+      font-size: 0.88rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .meaning-vi {
+      font-size: clamp(1.35rem, 3vw, 1.8rem);
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.35;
+    }
+
+    .meaning-en {
+      margin-top: 8px;
+      font-size: 1.06rem;
+      color: #334155;
+      font-weight: 600;
+    }
+
+    .meaning-en span {
+      color: #4f46e5;
+      font-style: italic;
+    }
+
+    .phrase-prompt {
+      text-align: center;
+      background: #fffbeb;
+      border: 2px dashed #f59e0b;
+      border-radius: 16px;
+      padding: 15px 18px;
+      margin-bottom: 18px;
+      font-size: clamp(1.3rem, 2.8vw, 1.7rem);
+      font-weight: 800;
+      color: #1e293b;
+    }
+
+    .blank-slot {
+      display: inline-block;
+      min-width: 140px;
+      border-bottom: 4px solid #d97706;
+      color: #b45309;
+      padding: 0 12px;
+      margin: 0 4px;
+      letter-spacing: 0.05em;
+    }
+
+    .input-group {
+      display: flex;
+      gap: 12px;
+      align-items: stretch;
+      flex-wrap: wrap;
+    }
+
+    .answer-input {
+      flex: 1 1 280px;
+      font-size: clamp(1.25rem, 2.8vw, 1.55rem);
+      font-weight: 700;
+      padding: 15px 20px;
+      border: 3px solid var(--border);
+      border-radius: 16px;
+      outline: none;
+      color: #0f172a;
+      background: #ffffff;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background-color 0.2s ease;
+    }
+
+    .answer-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 4px rgba(79, 70, 229, 0.16);
+    }
+
+    .answer-input.is-correct {
+      border-color: var(--correct);
+      background: var(--correct-bg);
+      color: #14532d;
+    }
+
+    .answer-input.is-wrong {
+      border-color: var(--wrong);
+      background: var(--wrong-bg);
+      color: #991b1b;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      padding: 15px 26px;
+      border-radius: 16px;
+      border: none;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+      box-shadow: 0 8px 20px -6px rgba(79, 70, 229, 0.5);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-next {
+      background: #0f172a;
+      color: #ffffff;
+      width: 100%;
+      margin-top: 16px;
+      font-size: 1.12rem;
+    }
+
+    .btn-next:hover {
+      background: #1e293b;
+    }
+
+    .btn-audio {
+      background: #ffffff;
+      color: #1e293b;
+      border: 2px solid #cbd5e1;
+      padding: 9px 15px;
+      font-size: 0.98rem;
+      border-radius: 12px;
+    }
+
+    .btn-audio:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
+    }
+
+    .btn-outline {
+      background: #ffffff;
+      color: var(--primary);
+      border: 2px solid #c7d2fe;
+    }
+
+    .btn-outline:hover {
+      background: var(--primary-soft);
+    }
+
+    .enter-tip {
+      margin-top: 9px;
+      font-size: 0.94rem;
+      color: var(--text-muted);
+      text-align: right;
+    }
+
+    /* Inline Feedback Box */
+    .feedback-panel {
+      margin-top: 18px;
+      border-radius: 18px;
+      padding: 20px 22px;
+      border: 2px solid transparent;
+      animation: fadeSlide 0.24s ease;
+    }
+
+    @keyframes fadeSlide {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .feedback-panel.correct {
+      background: var(--correct-bg);
+      border-color: #86efac;
+    }
+
+    .feedback-panel.wrong {
+      background: var(--wrong-bg);
+      border-color: #fca5a5;
+    }
+
+    .feedback-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .feedback-status {
+      font-size: 1.22rem;
+      font-weight: 900;
+    }
+
+    .feedback-panel.correct .feedback-status {
+      color: #15803d;
+    }
+
+    .feedback-panel.wrong .feedback-status {
+      color: #b91c1c;
+    }
+
+    .answer-display {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .correct-word {
+      font-size: clamp(1.45rem, 3vw, 1.95rem);
+      font-weight: 900;
+      color: #0f172a;
+    }
+
+    .correct-word mark {
+      background: #fef08a;
+      color: #0f172a;
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .ipa-text {
+      font-size: 1.15rem;
+      font-weight: 600;
+      color: #4338ca;
+      background: #ffffff;
+      padding: 4px 12px;
+      border-radius: 10px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .example-box {
+      background: rgba(255, 255, 255, 0.88);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 1.06rem;
+      color: #1e293b;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+    }
+
+    .example-box strong {
+      color: #475569;
+    }
+
+    /* Review Intro Screen */
+    .review-intro {
+      text-align: center;
+    }
+
+    .review-icon {
+      font-size: 3.2rem;
+      margin-bottom: 10px;
+    }
+
+    .review-intro h2 {
+      font-size: clamp(1.55rem, 3.5vw, 2.05rem);
+      font-weight: 900;
+      color: #92400e;
+      margin-bottom: 12px;
+    }
+
+    .review-intro p {
+      font-size: 1.12rem;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+    }
+
+    /* Result Screen */
+    .result-screen {
+      text-align: center;
+    }
+
+    .result-screen h2 {
+      font-size: clamp(1.7rem, 3.8vw, 2.25rem);
+      font-weight: 900;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+
+    .result-sub {
+      font-size: 1.08rem;
+      color: var(--text-sub);
+      margin-bottom: 22px;
+    }
+
+    .score-cards {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .score-box {
+      background: #f8fafc;
+      border: 2px solid #e2e8f0;
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .score-box.highlight {
+      background: var(--primary-soft);
+      border-color: #a5b4fc;
+    }
+
+    .score-label {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: clamp(2rem, 4.5vw, 2.75rem);
+      font-weight: 900;
+      color: #1e1b4b;
+    }
+
+    .missed-list {
+      text-align: left;
+      background: #fffbeb;
+      border: 2px solid #fde68a;
+      border-radius: 18px;
+      padding: 18px 20px;
+      margin-bottom: 24px;
+    }
+
+    .missed-list h4 {
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #92400e;
+      margin-bottom: 10px;
+    }
+
+    .missed-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .missed-chip {
+      background: #ffffff;
+      border: 1.5px solid #fcd34d;
+      color: #78350f;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.96rem;
+    }
+
+    @media (max-width: 600px) {
+      .card {
+        padding: 20px 16px;
+      }
+      .btn-check {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <div class="top-bar">
+      <div class="brand-title">📚 Advanced Level Revision Reading IELTS 3</div>
+      <div id="statusPill" class="status-pill">Sẵn sàng • 29 câu</div>
+    </div>
+
+    <div class="progress-track">
+      <div id="progressFill" class="progress-fill"></div>
+    </div>
+
+    <!-- START SCREEN -->
+    <section id="startScreen" class="card start-screen">
+      <div class="badge-hero">Interactive Vocabulary Quiz</div>
+      <h1>Advanced Level Revision Reading IELTS 3</h1>
+      <p class="start-desc">
+        Ôn tập trọn bộ <strong>29 từ vựng &amp; collocation nâng cao</strong> với thứ tự xáo trộn ngẫu nhiên, phiên âm IPA, phát âm tiếng Anh chuẩn và chế độ ôn lại từ sai bắt buộc.
+      </p>
+
+      <div class="info-grid">
+        <div class="info-box">
+          <strong>🔀 Xáo trộn Fisher-Yates</strong>
+          <span>Thứ tự câu hỏi được trộn ngẫu nhiên hoàn toàn ở mỗi lượt chơi.</span>
+        </div>
+        <div class="info-box">
+          <strong>⌨️ Thao tác phím Enter</strong>
+          <span>Ấn Enter lần 1 để kiểm tra, Enter lần 2 để chuyển ngay sang câu mới.</span>
+        </div>
+        <div class="info-box">
+          <strong>🔁 Ôn lại 100% từ sai</strong>
+          <span>Ẩn điểm suốt quá trình; làm đúng hết từ sai mới mở khóa điểm lượt đầu.</span>
+        </div>
+      </div>
+
+      <button id="startBtn" class="btn btn-primary" type="button">
+        🚀 Bắt đầu ôn tập (Enter)
+      </button>
+    </section>
+
+    <!-- QUESTION SCREEN -->
+    <section id="quizScreen" class="card hidden">
+      <div class="meta-row">
+        <span id="posTag" class="tag tag-pos">Adjective (adj)</span>
+        <span id="hintTag" class="tag tag-hint">💡 1 từ bắt đầu bằng "u"</span>
+        <span id="reviewTag" class="tag tag-review hidden">🔁 Ôn lại từ sai (không cộng điểm)</span>
+      </div>
+
+      <div class="meaning-box">
+        <div class="meaning-label">Nghĩa (Việt – Anh)</div>
+        <div id="meaningVi" class="meaning-vi"></div>
+        <div id="meaningEn" class="meaning-en">
+          Đồng nghĩa: <span id="synonymText"></span>
+        </div>
+      </div>
+
+      <div id="phrasePrompt" class="phrase-prompt"></div>
+
+      <div class="input-group">
+        <input
+          id="answerInput"
+          class="answer-input"
+          type="text"
+          placeholder="Nhập từ cần điền tại đây..."
+          autocomplete="off"
+          autocorrect="off"
+          autocapitalize="off"
+          spellcheck="false"
+        />
+        <button id="checkBtn" class="btn btn-primary btn-check" type="button">
+          Kiểm tra
+        </button>
+      </div>
+
+      <div id="enterTip" class="enter-tip">Nhấn <strong>Enter</strong> để kiểm tra đáp án</div>
+
+      <!-- INLINE FEEDBACK PANEL -->
+      <div id="feedbackPanel" class="feedback-panel hidden">
+        <div class="feedback-header">
+          <div id="feedbackStatus" class="feedback-status"></div>
+          <button id="audioBtn" class="btn btn-audio" type="button">
+            🔊 Nghe lại
+          </button>
+        </div>
+
+        <div class="answer-display">
+          <div id="correctWordDisplay" class="correct-word"></div>
+          <div id="ipaDisplay" class="ipa-text"></div>
+        </div>
+
+        <div class="example-box">
+          <strong>Ví dụ:</strong> <span id="exampleDisplay"></span>
+        </div>
+
+        <button id="nextBtn" class="btn btn-next" type="button">
+          Câu tiếp theo (Enter) →
+        </button>
+      </div>
+    </section>
+
+    <!-- REVIEW INTRO SCREEN -->
+    <section id="reviewIntroScreen" class="card review-intro hidden">
+      <div class="review-icon">🔁</div>
+      <h2>Hoàn thành lượt chính thức!</h2>
+      <p id="reviewIntroText"></p>
+      <button id="startReviewBtn" class="btn btn-primary" type="button">
+        🎯 Bắt đầu ôn lại từ sai (Enter)
+      </button>
+    </section>
+
+    <!-- RESULT SCREEN -->
+    <section id="resultScreen" class="card result-screen hidden">
+      <div class="badge-hero">🎉 Chúc mừng hoàn thành!</div>
+      <h2>Kết quả Advanced Level Revision Reading IELTS 3</h2>
+      <p class="result-sub">Điểm chính thức được tính theo lượt làm bài đầu tiên (lượt ôn lại không cộng thêm điểm).</p>
+
+      <div class="score-cards">
+        <div class="score-box highlight">
+          <div class="score-label">Số câu đúng (Lượt đầu)</div>
+          <div id="rawScoreDisplay" class="score-value">0 / 29</div>
+        </div>
+        <div class="score-box">
+          <div class="score-label">Điểm quy đổi (Thang 10)</div>
+          <div id="tenScoreDisplay" class="score-value">0.0 / 10</div>
+        </div>
+      </div>
+
+      <div id="missedSection" class="missed-list hidden">
+        <h4>📝 Các từ đã ôn lại thành công ở lượt 2:</h4>
+        <div id="missedChips" class="missed-chips"></div>
+      </div>
+
+      <button id="restartBtn" class="btn btn-primary" type="button">
+        🔄 Chơi lại (Xáo trộn mới)
+      </button>
+    </section>
+  </div>
+
+  <script>
+    const VOCAB_DATA = [
+      // Image 1 (7 items)
+      {
+        full: "unprecedented",
+        answer: "unprecedented",
+        pos: "Adjective (adj)",
+        ipa: "/ʌnˈpres.ɪ.den.tɪd/",
+        meaningVi: "Chưa từng có, chưa từng xảy ra",
+        meaningEn: "unparalleled, unheard-of, exceptional",
+        example: "The industrial revolution brought about unprecedented changes in manufacturing."
+      },
+      {
+        full: "predecessor",
+        answer: "predecessor",
+        pos: "Noun (n)",
+        ipa: "/ˈpriː.dɪ.ses.ər/",
+        meaningVi: "Vật/người tiền nhiệm, phiên bản trước",
+        meaningEn: "forerunner, precursor, antecedent",
+        example: "The new spinning machine was far more efficient than its predecessor."
+      },
+      {
+        full: "patent",
+        answer: "patent",
+        pos: "Verb / Noun (v/n)",
+        ipa: "/ˈpeɪ.tənt/",
+        meaningVi: "Đăng ký bằng sáng chế; bằng sáng chế",
+        meaningEn: "register, secure intellectual property rights",
+        example: "Inventors should patent their innovations to protect their intellectual property."
+      },
+      {
+        full: "supersede",
+        answer: "supersede",
+        pos: "Verb (v)",
+        ipa: "/ˌsuː.pəˈsiːd/",
+        meaningVi: "Thay thế một thứ cũ bằng thứ mới hơn",
+        meaningEn: "replace, displace, take the place of",
+        example: "Modern machinery gradually superseded traditional methods of production."
+      },
+      {
+        full: "capitalise on",
+        answer: "capitalise on",
+        accept: ["capitalise on", "capitalize on"],
+        pos: "Phrasal Verb (v)",
+        ipa: "/ˈkæp.ɪ.təl.aɪz ɒn/",
+        meaningVi: "Tận dụng, khai thác cơ hội/lợi thế",
+        meaningEn: "take advantage of, exploit, make use of",
+        example: "Many manufacturers capitalised on technological advances to expand their businesses."
+      },
+      {
+        full: "predispose",
+        answer: "predispose",
+        pos: "Verb (v)",
+        ipa: "/ˌpriː.dɪˈspəʊz/",
+        meaningVi: "Khiến ai dễ có nguy cơ mắc phải điều gì",
+        meaningEn: "make susceptible to, increase vulnerability to",
+        example: "Prolonged exposure to industrial dust predisposed workers to respiratory illnesses."
+      },
+      {
+        full: "attainable",
+        answer: "attainable",
+        pos: "Adjective (adj)",
+        ipa: "/əˈteɪ.nə.bəl/",
+        meaningVi: "Có thể đạt được, có thể thực hiện được",
+        meaningEn: "achievable, feasible, within reach",
+        example: "Large-scale production became attainable with the introduction of advanced machinery."
+      },
+
+      // Image 2 (7 items)
+      {
+        full: "labour-intensive",
+        answer: "labour-intensive",
+        accept: ["labour-intensive", "labor-intensive", "labour intensive", "labor intensive"],
+        pos: "Adjective (adj)",
+        ipa: "/ˌleɪ.bər.ɪnˈten.sɪv/",
+        meaningVi: "Đòi hỏi nhiều nhân công, sử dụng nhiều lao động",
+        meaningEn: "manpower-intensive, workforce-heavy",
+        example: "Traditional textile production was extremely labour-intensive."
+      },
+      {
+        full: "relocate",
+        answer: "relocate",
+        pos: "Verb (v)",
+        ipa: "/ˌriː.ləʊˈkeɪt/",
+        meaningVi: "Di chuyển, chuyển địa điểm",
+        meaningEn: "move, transfer, resettle",
+        example: "Textile workers were forced to relocate from their homes to factories."
+      },
+      {
+        full: "simultaneously",
+        answer: "simultaneously",
+        pos: "Adverb (adv)",
+        ipa: "/ˌsɪm.əlˈteɪ.ni.əs.li/",
+        meaningVi: "Đồng thời, cùng một lúc",
+        meaningEn: "concurrently, at the same time, in parallel",
+        example: "The machine could spin several threads simultaneously."
+      },
+      {
+        full: "at the expense of",
+        answer: "expense",
+        template: "at the ___ of",
+        pos: "Collocation",
+        ipa: "/æt ði ɪkˈspens əv/",
+        meaningVi: "Đánh đổi bằng cái giá là; gây thiệt hại cho",
+        meaningEn: "at the cost of, to the detriment of",
+        example: "Industrial progress often came at the expense of workers' safety."
+      },
+      {
+        full: "workers' welfare",
+        answer: "welfare",
+        template: "workers' ___",
+        pos: "Collocation",
+        ipa: "/ˈwɜː.kəz ˈwel.feər/",
+        meaningVi: "Phúc lợi và điều kiện sống, làm việc của người lao động",
+        meaningEn: "employee well-being, staff support",
+        example: "Governments should introduce policies to safeguard workers' welfare."
+      },
+      {
+        full: "a defining feature of",
+        answer: "defining",
+        template: "a ___ feature of",
+        pos: "Collocation",
+        ipa: "/ə dɪˈfaɪ.nɪŋ ˈfiː.tʃər əv/",
+        meaningVi: "Một đặc điểm mang tính định hình, đặc trưng nổi bật của",
+        meaningEn: "a hallmark of, a characteristic of, a distinguishing feature of",
+        example: "Technological innovation was a defining feature of the Industrial Revolution."
+      },
+      {
+        full: "adhere to safety procedures",
+        answer: "adhere to",
+        template: "___ safety procedures",
+        pos: "Collocation",
+        ipa: "/ədˈhɪə tuː ˈseɪf.ti prəˈsiː.dʒəz/",
+        meaningVi: "Tuân thủ các quy trình an toàn",
+        meaningEn: "comply with safety regulations, observe safety protocols",
+        example: "Factory workers must adhere to safety procedures to minimise workplace accidents."
+      },
+
+      // Image 3 (9 items)
+      {
+        full: "predatory",
+        answer: "predatory",
+        pos: "Adjective (adj)",
+        ipa: "/ˈpred.ə.tər.i/",
+        meaningVi: "Có tập tính săn mồi",
+        meaningEn: "carnivorous, hunting, prey-hunting",
+        example: "Predatory species can have a significant impact on the survival of smaller fish."
+      },
+      {
+        full: "confined",
+        answer: "confined",
+        pos: "Adjective (adj)",
+        ipa: "/kənˈfaɪnd/",
+        meaningVi: "Bị giới hạn trong không gian hẹp, chật hẹp",
+        meaningEn: "restricted, enclosed, limited",
+        example: "Fish kept in confined conditions are more susceptible to disease."
+      },
+      {
+        full: "infestation",
+        answer: "infestation",
+        pos: "Noun (n)",
+        ipa: "/ˌɪn.fesˈteɪ.ʃən/",
+        meaningVi: "Sự xâm nhập, sinh sôi của ký sinh trùng hoặc sinh vật gây hại",
+        meaningEn: "invasion, proliferation, contamination",
+        example: "Parasitic infestation can seriously affect the health of wild salmon populations."
+      },
+      {
+        full: "indigenous",
+        answer: "indigenous",
+        pos: "Adjective (adj)",
+        ipa: "/ɪnˈdɪdʒ.ɪ.nəs/",
+        meaningVi: "Bản địa, có nguồn gốc tự nhiên tại một khu vực",
+        meaningEn: "native, endemic, local",
+        example: "Many indigenous species are threatened by the introduction of foreign organisms."
+      },
+      {
+        full: "afforestation",
+        answer: "afforestation",
+        pos: "Noun (n)",
+        ipa: "/əˌfɒr.ɪˈsteɪ.ʃən/",
+        meaningVi: "Sự trồng rừng trên vùng đất trước đây không có rừng",
+        meaningEn: "tree planting, forest establishment",
+        example: "Afforestation can help restore degraded landscapes when appropriate tree species are selected."
+      },
+      {
+        full: "decomposition",
+        answer: "decomposition",
+        pos: "Noun (n)",
+        ipa: "/ˌdiː.kɒm.pəˈzɪʃ.ən/",
+        meaningVi: "Sự phân hủy, quá trình phân giải chất hữu cơ",
+        meaningEn: "decay, breakdown, disintegration",
+        example: "The decomposition of organic matter can reduce oxygen levels in rivers."
+      },
+      {
+        full: "depleted",
+        answer: "depleted",
+        pos: "Adjective (adj)",
+        ipa: "/dɪˈpliː.tɪd/",
+        meaningVi: "Bị cạn kiệt, suy giảm nghiêm trọng",
+        meaningEn: "exhausted, diminished, reduced",
+        example: "Overfishing has left many marine ecosystems with depleted fish stocks."
+      },
+      {
+        full: "disrupt the natural balance",
+        answer: "disrupt",
+        template: "___ the natural balance",
+        pos: "Collocation",
+        ipa: "/dɪsˈrʌpt ðə ˈnætʃ.ər.əl ˈbæl.əns/",
+        meaningVi: "Phá vỡ sự cân bằng tự nhiên",
+        meaningEn: "upset the ecological balance, disturb ecosystem stability",
+        example: "Invasive species can disrupt the natural balance of freshwater ecosystems."
+      },
+      {
+        full: "be susceptible to disease",
+        answer: "susceptible",
+        template: "be ___ to disease",
+        pos: "Collocation",
+        ipa: "/biː səˈsep.tə.bəl tuː dɪˈziːz/",
+        meaningVi: "Dễ mắc bệnh, dễ bị bệnh tấn công",
+        meaningEn: "be vulnerable to infection, be prone to illness",
+        example: "Fish raised in overcrowded conditions may be more susceptible to disease."
+      },
+
+      // Image 4 (6 items)
+      {
+        full: "infallible",
+        answer: "infallible",
+        pos: "Adjective (adj)",
+        ipa: "/ɪnˈfæl.ə.bəl/",
+        meaningVi: "Không thể sai lầm, hoàn toàn đáng tin cậy",
+        meaningEn: "foolproof, flawless, impeccable",
+        example: "Fingerprinting is widely regarded as a highly reliable method of personal identification."
+      },
+      {
+        full: "outperform",
+        answer: "outperform",
+        pos: "Verb (v)",
+        ipa: "/ˌaʊt.pəˈfɔːm/",
+        meaningVi: "Thể hiện tốt hơn, vượt trội hơn",
+        meaningEn: "surpass, exceed, outdo",
+        example: "DNA analysis can sometimes outperform traditional methods of criminal identification."
+      },
+      {
+        full: "trace back to",
+        answer: "trace",
+        template: "___ back to",
+        pos: "Verb Phrase",
+        ipa: "/treɪs bæk tuː/",
+        meaningVi: "Truy nguyên nguồn gốc về, có thể bắt nguồn từ",
+        meaningEn: "date back to, originate in, be rooted in",
+        example: "The use of fingerprints for identification can be traced back to ancient civilisations."
+      },
+      {
+        full: "propel",
+        answer: "propel",
+        pos: "Verb (v)",
+        ipa: "/prəˈpel/",
+        meaningVi: "Thúc đẩy, tạo động lực mạnh mẽ",
+        meaningEn: "drive, motivate, spur",
+        example: "His fascination with fingerprints propelled him to conduct further research."
+      },
+      {
+        full: "exploit",
+        answer: "exploit",
+        pos: "Verb (v)",
+        ipa: "/ɪkˈsplɔɪt/",
+        meaningVi: "Khai thác, tận dụng một khả năng hoặc nguồn lực",
+        meaningEn: "utilise, harness, make use of",
+        example: "Scientists eventually exploited fingerprint patterns for criminal identification."
+      },
+      {
+        full: "be well documented",
+        answer: "documented",
+        template: "be well ___",
+        pos: "Collocation",
+        ipa: "/biː wel ˈdɒk.jʊ.men.tɪd/",
+        meaningVi: "Được ghi chép, nghiên cứu và chứng minh đầy đủ",
+        meaningEn: "be extensively recorded, be thoroughly proven",
+        example: "The uniqueness of fingerprints has been well documented by scientific research."
+      }
+    ];
+
+    // Game State
+    let state = "start"; // start | question | feedback | review_intro | result
+    let mainQueue = [];
+    let currentIndex = 0;
+    let firstRoundScore = 0;
+    let wrongItems = [];
+    let initialWrongItems = [];
+    let isReviewMode = false;
+    let currentItem = null;
+    let audioCtx = null;
+
+    // DOM Elements
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const reviewIntroScreen = document.getElementById("reviewIntroScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    const statusPill = document.getElementById("statusPill");
+    const progressFill = document.getElementById("progressFill");
+
+    const posTag = document.getElementById("posTag");
+    const hintTag = document.getElementById("hintTag");
+    const reviewTag = document.getElementById("reviewTag");
+    const meaningVi = document.getElementById("meaningVi");
+    const synonymText = document.getElementById("synonymText");
+    const phrasePrompt = document.getElementById("phrasePrompt");
+
+    const answerInput = document.getElementById("answerInput");
+    const checkBtn = document.getElementById("checkBtn");
+    const enterTip = document.getElementById("enterTip");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackStatus = document.getElementById("feedbackStatus");
+    const correctWordDisplay = document.getElementById("correctWordDisplay");
+    const ipaDisplay = document.getElementById("ipaDisplay");
+    const exampleDisplay = document.getElementById("exampleDisplay");
+    const audioBtn = document.getElementById("audioBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    const startBtn = document.getElementById("startBtn");
+    const startReviewBtn = document.getElementById("startReviewBtn");
+    const reviewIntroText = document.getElementById("reviewIntroText");
+    const restartBtn = document.getElementById("restartBtn");
+
+    const rawScoreDisplay = document.getElementById("rawScoreDisplay");
+    const tenScoreDisplay = document.getElementById("tenScoreDisplay");
+    const missedSection = document.getElementById("missedSection");
+    const missedChips = document.getElementById("missedChips");
+
+    // Fisher-Yates Shuffle
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // Build Hint String (word count + starting letter(s))
+    function buildHint(answerText) {
+      const words = answerText.trim().split(/\s+/);
+      if (words.length === 1) {
+        const w = words[0];
+        if (w.includes("-")) {
+          const parts = w.split("-");
+          return `1 từ ghép (${parts[0][0].toLowerCase()}...-${parts[1][0].toLowerCase()}...)`;
+        }
+        return `1 từ bắt đầu bằng "${w[0].toLowerCase()}"`;
+      }
+      const initials = words.map(w => `${w[0].toLowerCase()}...`).join(" ");
+      return `${words.length} từ bắt đầu bằng "${initials}"`;
+    }
+
+    // Build blank visual cue
+    function buildBlankCue(answerText) {
+      const words = answerText.trim().split(/\s+/);
+      if (words.length === 1) {
+        const w = words[0];
+        if (w.includes("-")) {
+          const parts = w.split("-");
+          return `${parts[0][0]}___-${parts[1][0]}___`;
+        }
+        return `${w[0]}______`;
+      }
+      return words.map(w => `${w[0]}____`).join(" ");
+    }
+
+    function normalize(str) {
+      return str.trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    // Web Audio API Sound Effects
+    function initAudio() {
+      if (!audioCtx) {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (AudioContextClass) audioCtx = new AudioContextClass();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume();
+      }
+    }
+
+    function playSound(type) {
+      try {
+        initAudio();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime;
+
+        if (type === "correct") {
+          const notes = [523.25, 659.25, 783.99];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "triangle";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.075);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.075);
+            gain.gain.exponentialRampToValueAtTime(0.18, now + idx * 0.075 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.075 + 0.22);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.075);
+            osc.stop(now + idx * 0.075 + 0.24);
+          });
+        } else {
+          const notes = [280, 210];
+          notes.forEach((freq, idx) => {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.type = "sawtooth";
+            osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+            gain.gain.setValueAtTime(0.001, now + idx * 0.11);
+            gain.gain.exponentialRampToValueAtTime(0.12, now + idx * 0.11 + 0.02);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.2);
+            osc.connect(gain);
+            gain.connect(audioCtx.destination);
+            osc.start(now + idx * 0.11);
+            osc.stop(now + idx * 0.11 + 0.22);
+          });
+        }
+      } catch (e) {}
+    }
+
+    // Confetti Effects
+    function burstCorrectConfetti() {
+      if (typeof confetti !== "function") return;
+      confetti({
+        particleCount: 45,
+        spread: 65,
+        origin: { y: 0.65 },
+        colors: ["#6366f1", "#10b981", "#f59e0b", "#ec4899", "#38bdf8"]
+      });
+    }
+
+    function launchFireworks() {
+      if (typeof confetti !== "function") return;
+      const duration = 2200;
+      const end = Date.now() + duration;
+      (function frame() {
+        confetti({
+          particleCount: 5,
+          angle: 60,
+          spread: 58,
+          origin: { x: 0, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        confetti({
+          particleCount: 5,
+          angle: 120,
+          spread: 58,
+          origin: { x: 1, y: 0.65 },
+          colors: ["#6366f1", "#ec4899", "#10b981", "#f59e0b", "#38bdf8"]
+        });
+        if (Date.now() < end) requestAnimationFrame(frame);
+      })();
+    }
+
+    // Text-to-Speech (ONLY the vocab/collocation; sth -> something, sb -> somebody)
+    function prepareSpeechText(text) {
+      return text
+        .replace(/\bsth\b/gi, "something")
+        .replace(/\bsb\b/gi, "somebody")
+        .replace(/\//g, " or ");
+    }
+
+    function speakVocab(text) {
+      if (!("speechSynthesis" in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(prepareSpeechText(text));
+        utter.lang = "en-GB";
+        utter.rate = 0.92;
+
+        const voices = window.speechSynthesis.getVoices();
+        const enVoice =
+          voices.find(v => v.lang === "en-GB") ||
+          voices.find(v => v.lang === "en-US") ||
+          voices.find(v => v.lang && v.lang.startsWith("en"));
+        if (enVoice) utter.voice = enVoice;
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {}
+    }
+
+    function showSection(sectionEl) {
+      [startScreen, quizScreen, reviewIntroScreen, resultScreen].forEach(el => {
+        el.classList.add("hidden");
+      });
+      sectionEl.classList.remove("hidden");
+    }
+
+    function startGame() {
+      initAudio();
+      mainQueue = shuffleArray(VOCAB_DATA);
+      currentIndex = 0;
+      firstRoundScore = 0;
+      wrongItems = [];
+      initialWrongItems = [];
+      isReviewMode = false;
+
+      showSection(quizScreen);
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      state = "question";
+
+      if (!isReviewMode) {
+        currentItem = mainQueue[currentIndex];
+        statusPill.classList.remove("review-mode");
+        progressFill.classList.remove("review-fill");
+        reviewTag.classList.add("hidden");
+        statusPill.textContent = `Câu ${currentIndex + 1} / ${VOCAB_DATA.length}`;
+        progressFill.style.width = `${(currentIndex / VOCAB_DATA.length) * 100}%`;
+      } else {
+        currentItem = wrongItems[0];
+        statusPill.classList.add("review-mode");
+        progressFill.classList.add("review-fill");
+        reviewTag.classList.remove("hidden");
+        statusPill.textContent = `🔁 Ôn lại từ sai • Còn ${wrongItems.length} từ`;
+        const done = initialWrongItems.length - wrongItems.length;
+        progressFill.style.width = `${(done / initialWrongItems.length) * 100}%`;
+      }
+
+      posTag.textContent = currentItem.pos;
+      hintTag.textContent = `💡 ${buildHint(currentItem.answer)}`;
+      meaningVi.textContent = currentItem.meaningVi;
+      synonymText.textContent = currentItem.meaningEn;
+
+      const cue = buildBlankCue(currentItem.answer);
+      if (currentItem.template) {
+        phrasePrompt.innerHTML = currentItem.template.replace(
+          "___",
+          `<span class="blank-slot">${cue}</span>`
+        );
+      } else {
+        phrasePrompt.innerHTML = `<span class="blank-slot">${cue}</span>`;
+      }
+
+      answerInput.value = "";
+      answerInput.disabled = false;
+      answerInput.classList.remove("is-correct", "is-wrong");
+      checkBtn.disabled = false;
+      checkBtn.classList.remove("hidden");
+      enterTip.classList.remove("hidden");
+      feedbackPanel.classList.add("hidden");
+      feedbackPanel.classList.remove("correct", "wrong");
+
+      setTimeout(() => {
+        answerInput.focus();
+      }, 30);
+    }
+
+    function formatCorrectWordHtml(item) {
+      if (item.template) {
+        return item.template.replace("___", `<mark>${item.answer}</mark>`);
+      }
+      return `<mark>${item.full}</mark>`;
+    }
+
+    function checkAnswer() {
+      if (state !== "question") return;
+
+      const rawUserText = answerInput.value;
+      const userNorm = normalize(rawUserText);
+      const validAnswers = (currentItem.accept || [currentItem.answer]).map(normalize);
+      const isCorrect = validAnswers.includes(userNorm);
+
+      state = "feedback";
+      // Preserve exact user input for spelling comparison
+      answerInput.disabled = true;
+      answerInput.blur();
+      checkBtn.disabled = true;
+      checkBtn.classList.add("hidden");
+      enterTip.classList.add("hidden");
+
+      if (isCorrect) {
+        answerInput.classList.add("is-correct");
+        feedbackPanel.classList.add("correct");
+        feedbackStatus.textContent = "✅ Chính xác! Tuyệt vời!";
+        playSound("correct");
+        burstCorrectConfetti();
+
+        if (!isReviewMode) {
+          firstRoundScore++;
+        } else {
+          wrongItems.shift();
+        }
+      } else {
+        answerInput.classList.add("is-wrong");
+        feedbackPanel.classList.add("wrong");
+        feedbackStatus.textContent = rawUserText.trim() === ""
+          ? "❌ Chưa nhập đáp án! Xem từ đúng bên dưới:"
+          : "❌ Chưa chính xác! Hãy đối chiếu chính tả của bạn:";
+        playSound("wrong");
+
+        if (!isReviewMode) {
+          wrongItems.push(currentItem);
+          initialWrongItems.push(currentItem);
+        } else {
+          // Push failed item to the back of the review queue
+          const failed = wrongItems.shift();
+          wrongItems.push(failed);
+        }
+      }
+
+      correctWordDisplay.innerHTML = formatCorrectWordHtml(currentItem);
+      ipaDisplay.textContent = currentItem.ipa;
+      exampleDisplay.textContent = currentItem.example;
+      feedbackPanel.classList.remove("hidden");
+
+      if (!isReviewMode && currentIndex === VOCAB_DATA.length - 1) {
+        nextBtn.textContent = wrongItems.length > 0
+          ? "Chuyển sang Ôn lại từ sai (Enter) →"
+          : "Xem điểm chính thức (Enter) →";
+      } else if (isReviewMode && wrongItems.length === 0) {
+        nextBtn.textContent = "Xem điểm chính thức (Enter) →";
+      } else {
+        nextBtn.textContent = "Câu tiếp theo (Enter) →";
+      }
+
+      // Auto-pronounce ONLY the vocab/collocation
+      speakVocab(currentItem.full);
+    }
+
+    function nextStep() {
+      if (state !== "feedback") return;
+
+      if ("speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+
+      if (!isReviewMode) {
+        currentIndex++;
+        if (currentIndex < VOCAB_DATA.length) {
+          renderQuestion();
+        } else if (wrongItems.length > 0) {
+          state = "review_intro";
+          progressFill.style.width = "100%";
+          reviewIntroText.innerHTML = `Bạn đã hoàn thành lượt chính thức. Còn <strong>${wrongItems.length} từ</strong> chưa chính xác — hãy làm lại cho đến khi đúng 100% (không cộng thêm điểm) để mở khóa điểm số chính thức nhé!`;
+          showSection(reviewIntroScreen);
+        } else {
+          showResults();
+        }
+      } else {
+        if (wrongItems.length > 0) {
+          renderQuestion();
+        } else {
+          showResults();
+        }
+      }
+    }
+
+    function startReview() {
+      isReviewMode = true;
+      wrongItems = shuffleArray(wrongItems);
+      showSection(quizScreen);
+      renderQuestion();
+    }
+
+    function showResults() {
+      state = "result";
+      statusPill.classList.remove("review-mode");
+      progressFill.classList.remove("review-fill");
+      statusPill.textContent = "🎉 Đã hoàn thành";
+      progressFill.style.width = "100%";
+
+      const total = VOCAB_DATA.length;
+      const tenScale = ((firstRoundScore / total) * 10).toFixed(1);
+
+      rawScoreDisplay.textContent = `${firstRoundScore} / ${total}`;
+      tenScoreDisplay.textContent = `${tenScale} / 10`;
+
+      if (initialWrongItems.length > 0) {
+        missedChips.innerHTML = "";
+        initialWrongItems.forEach(item => {
+          const chip = document.createElement("span");
+          chip.className = "missed-chip";
+          chip.textContent = `${item.full} (${item.meaningVi})`;
+          missedChips.appendChild(chip);
+        });
+        missedSection.classList.remove("hidden");
+      } else {
+        missedSection.classList.add("hidden");
+      }
+
+      showSection(resultScreen);
+      launchFireworks();
+    }
+
+    // Button Listeners
+    startBtn.addEventListener("click", startGame);
+    checkBtn.addEventListener("click", checkAnswer);
+    nextBtn.addEventListener("click", nextStep);
+    startReviewBtn.addEventListener("click", startReview);
+    restartBtn.addEventListener("click", startGame);
+    audioBtn.addEventListener("click", () => {
+      if (currentItem) speakVocab(currentItem.full);
+    });
+
+    // Global Enter Key Handler
+    window.addEventListener("keydown", (e) => {
+      if (e.key !== "Enter" || e.repeat) return;
+
+      e.preventDefault();
+
+      if (state === "start") {
+        startGame();
+      } else if (state === "question") {
+        checkAnswer();
+      } else if (state === "feedback") {
+        nextStep();
+      } else if (state === "review_intro") {
+        startReview();
+      } else if (state === "result") {
+        startGame();
+      }
+    });
+
+    // Preload voices
+    if ("speechSynthesis" in window) {
+      window.speechSynthesis.onvoiceschanged = () => {
+        window.speechSynthesis.getVoices();
+      };
+    }
+  </script>
+</body>
+</html>
