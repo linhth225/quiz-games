@@ -177,7 +177,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <div class="flex items-center gap-2.5 flex-wrap">
-            <h1 class="font-serif text-xl sm:text-2xl font-bold text-[#3E3256] tracking-tight">
+            <h1 id="game-main-title" class="font-serif text-xl sm:text-2xl font-bold text-[#3E3256] tracking-tight">
               Revision - IELTS Reading Matching Features 2
             </h1>
             <span id="review-mode-badge" class="hidden inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800 border border-amber-300/80 shadow-sm">
@@ -256,9 +256,9 @@
             <p class="text-xs text-slate-600 leading-relaxed">Tự động phát âm tiếng Anh chuẩn kèm phiên âm IPA ngay sau khi kiểm tra.</p>
           </div>
           <div class="rounded-2xl bg-[#FFFBF0] border border-amber-200/70 p-4">
-            <div class="text-lg mb-1">🔁</div>
-            <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1">Ôn hết từ sai</div>
-            <p class="text-xs text-slate-600 leading-relaxed">Sửa đúng 100% các câu sai ở cuối lượt để kết thúc và mở khóa điểm chính thức.</p>
+            <div class="text-lg mb-1">📊</div>
+            <div class="text-xs font-bold text-amber-800 uppercase tracking-wide mb-1">Gửi điểm về lớp</div>
+            <p class="text-xs text-slate-600 leading-relaxed">Điền tên &amp; chọn ca học (2-6 hoặc 3-5) cuối bài để gửi điểm trực tiếp cho giáo viên.</p>
           </div>
         </div>
 
@@ -308,7 +308,7 @@
           </div>
         </div>
 
-        <!-- Phrase / Word Template with Single Continuous Blank Slot -->
+        <!-- Phrase / Word Template with Blank Slots -->
         <div class="text-center py-6 px-4 sm:px-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/70 mb-6">
           <div id="q-template" class="text-xl sm:text-2xl md:text-[28px] font-extrabold text-[#2D2640] leading-relaxed tracking-tight"></div>
         </div>
@@ -412,9 +412,9 @@
         </button>
       </section>
 
-      <!-- SCREEN 4: FINAL SUMMARY SCREEN (REVEALED ONLY AFTER 100% MISTAKES MASTERED) -->
+      <!-- SCREEN 4: FINAL SUMMARY SCREEN + SUBMIT SCORE TO GOOGLE SHEETS -->
       <section id="summary-screen" class="hidden bg-white/95 backdrop-blur-md border border-purple-100 rounded-3xl p-6 sm:p-9 shadow-[0_20px_60px_-15px_rgba(91,75,122,0.14)] animate-card-in">
-        <div class="text-center mb-7">
+        <div class="text-center mb-6">
           <div id="summary-emoji" class="w-16 h-16 mx-auto mb-3 rounded-2xl bg-gradient-to-br from-purple-100 to-emerald-100 flex items-center justify-center text-3xl shadow-sm">
             🎉
           </div>
@@ -428,7 +428,7 @@
         </div>
 
         <!-- Official Score Metrics -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-7">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-6">
           <div class="rounded-2xl bg-purple-50/90 border border-purple-200/80 p-4 text-center">
             <div class="text-xs font-bold uppercase tracking-wider text-purple-600 mb-1">Điểm chính thức lượt đầu</div>
             <div id="sum-official-score" class="text-2xl sm:text-3xl font-extrabold text-[#3E3256]">33 / 33</div>
@@ -443,6 +443,84 @@
             <div class="text-xs font-bold uppercase tracking-wider text-rose-600 mb-1">Sai lượt 1 (Đã sửa hết)</div>
             <div id="sum-wrong" class="text-2xl sm:text-3xl font-extrabold text-rose-600">0</div>
             <div class="text-xs text-rose-600/80 mt-0.5">lượt ôn lại không tính điểm</div>
+          </div>
+        </div>
+
+        <!-- STUDENT SUBMISSION FORM TO GOOGLE SHEETS -->
+        <div id="submit-score-card" class="mb-7 rounded-2xl bg-gradient-to-br from-[#F6F3FC] via-white to-[#EEF9F4] border-2 border-purple-200 p-5 sm:p-6 shadow-sm">
+          <div class="flex items-center gap-2.5 mb-3">
+            <span class="w-8 h-8 rounded-xl bg-purple-600 text-white flex items-center justify-center text-base shadow-xs">📤</span>
+            <div>
+              <h3 class="font-extrabold text-base sm:text-lg text-[#3E3256]">Gửi kết quả về bảng điểm của giáo viên</h3>
+              <p class="text-xs text-slate-600">Điền đầy đủ họ tên và chọn đúng lịch học của em để hệ thống ghi nhận điểm nhé.</p>
+            </div>
+          </div>
+
+          <div id="submit-form-fields" class="space-y-4 mt-4">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <!-- Student Name -->
+              <div>
+                <label for="student-name" class="block text-xs font-bold uppercase tracking-wider text-[#3E3256] mb-1.5">
+                  Họ và tên học sinh <span class="text-rose-500">*</span>
+                </label>
+                <input
+                  id="student-name"
+                  type="text"
+                  placeholder="Ví dụ: Nguyễn Minh Anh"
+                  class="w-full px-4 py-3 rounded-xl border-2 border-purple-200/90 bg-white text-sm sm:text-base font-semibold text-slate-800 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all"
+                />
+              </div>
+
+              <!-- Student Class Selector: 2-6 or 3-5 -->
+              <div>
+                <span class="block text-xs font-bold uppercase tracking-wider text-[#3E3256] mb-1.5">
+                  Chọn lớp học của em <span class="text-rose-500">*</span>
+                </span>
+                <div class="grid grid-cols-2 gap-2.5" role="radiogroup" aria-label="Chọn lớp học">
+                  <button
+                    type="button"
+                    id="class-btn-2-6"
+                    onclick="selectStudentClass('Lớp 2-6')"
+                    class="class-option-btn py-3 px-3 rounded-xl border-2 border-purple-200/90 bg-white hover:bg-purple-50 text-sm sm:text-base font-bold text-[#3E3256] transition-all flex items-center justify-center gap-1.5 focus:outline-none"
+                  >
+                    <span>📅</span>
+                    <span>Lớp 2-6</span>
+                  </button>
+                  <button
+                    type="button"
+                    id="class-btn-3-5"
+                    onclick="selectStudentClass('Lớp 3-5')"
+                    class="class-option-btn py-3 px-3 rounded-xl border-2 border-purple-200/90 bg-white hover:bg-purple-50 text-sm sm:text-base font-bold text-[#3E3256] transition-all flex items-center justify-center gap-1.5 focus:outline-none"
+                  >
+                    <span>📅</span>
+                    <span>Lớp 3-5</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+
+            <p id="submit-error-msg" class="hidden text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 border border-rose-200 px-3.5 py-2 rounded-xl"></p>
+
+            <button
+              id="submit-sheet-btn"
+              type="button"
+              onclick="submitScoreToSheet()"
+              class="w-full py-3.5 px-6 rounded-xl font-bold text-sm sm:text-base text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5E4D87] hover:to-[#4C3E69] shadow-md shadow-purple-200/80 transition-all active:scale-[0.99] flex items-center justify-center gap-2"
+            >
+              <span>Gửi điểm về bảng Excel (Google Sheets)</span>
+              <span>→</span>
+            </button>
+          </div>
+
+          <!-- Success Confirmation after sending -->
+          <div id="submit-success-box" class="hidden mt-3 p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+            <div class="flex items-start gap-3">
+              <span class="w-7 h-7 rounded-lg bg-emerald-600 text-white font-bold text-sm flex items-center justify-center shrink-0 mt-0.5">✓</span>
+              <div class="text-xs sm:text-sm space-y-1">
+                <div class="font-extrabold text-emerald-900">Đã gửi điểm thành công!</div>
+                <p id="submit-success-detail" class="text-emerald-800"></p>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -469,7 +547,7 @@
           <button
             type="button"
             onclick="startGame()"
-            class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg text-white bg-gradient-to-r from-[#6D5B97] to-[#5B4B7A] hover:from-[#5E4D87] hover:to-[#4C3E69] shadow-lg shadow-purple-200/80 transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-200"
+            class="inline-flex items-center justify-center gap-2 px-8 py-4 rounded-2xl font-bold text-base sm:text-lg text-[#3E3256] bg-purple-100/90 hover:bg-purple-200/80 border border-purple-200 transition-all active:scale-95 focus:outline-none focus:ring-4 focus:ring-purple-200"
           >
             <span>🔀</span>
             <span>Chơi lại từ đầu</span>
@@ -486,6 +564,14 @@
   </div>
 
   <script>
+    /* =========================================================================
+       0. GOOGLE SHEETS WEB APP CONFIGURATION
+       Đã gắn sẵn đường link Web App Google Apps Script của giáo viên.
+       Mỗi game mới chỉ cần đổi thẻ <title> là Google Sheets tự tạo Sheet mới!
+       ========================================================================= */
+    const GOOGLE_SCRIPT_URL = "https://script.google.com/macros/s/AKfycby93iGJo7aNDOZCzzqX72uJDRu06Ro7nraIfPJDr_mnbaCzY7R-iOMByY2OmKYCEfM/exec";
+    const GAME_SHEET_NAME = document.title.trim(); // Tự động lấy tên game làm tên Sheet mới
+
     /* =========================================================================
        1. COMPLETE VOCABULARY & IDIOMS DATASET (EXACTLY 33 ITEMS)
        ========================================================================= */
@@ -945,6 +1031,9 @@
     let soundEnabled = true;
     let ttsTimerId = null;
 
+    let selectedClass = '';
+    let hasSubmittedScore = false;
+
     /* =========================================================================
        3. AUDIO ENGINE (WEB AUDIO API SFX + WEB SPEECH API TTS)
        ========================================================================= */
@@ -1276,6 +1365,7 @@
       gameState = 'playing';
       hasCheckedCurrent = false;
       isReviewPhase = false;
+      hasSubmittedScore = false;
 
       queue = shuffleArray(VOCAB_DATA);
       currentIndex = 0;
@@ -1525,6 +1615,14 @@
       document.getElementById('sum-percentage').textContent = `${pct}% chính xác`;
       document.getElementById('sum-wrong').textContent = wrongItems.length;
 
+      // Reset submission UI for new attempt
+      document.getElementById('submit-form-fields').classList.remove('hidden');
+      document.getElementById('submit-success-box').classList.add('hidden');
+      document.getElementById('submit-error-msg').classList.add('hidden');
+      const submitBtn = document.getElementById('submit-sheet-btn');
+      submitBtn.disabled = false;
+      submitBtn.innerHTML = '<span>Gửi điểm về bảng Excel (Google Sheets)</span><span>→</span>';
+
       const summarySubtitle = document.getElementById('summary-subtitle');
       const masteredBadge = document.getElementById('mastered-confirm-badge');
       const missedContainer = document.getElementById('missed-list-container');
@@ -1577,13 +1675,110 @@
 
       showScreen('summary-screen');
       updateHeaderUI();
+
+      setTimeout(() => {
+        const nameInput = document.getElementById('student-name');
+        if (nameInput) nameInput.focus();
+      }, 150);
     }
 
     /* =========================================================================
-       7. GLOBAL ENTER KEY LISTENER
+       7. SUBMIT SCORE TO GOOGLE SHEETS (AUTO-CREATE SHEET PER GAME)
+       ========================================================================= */
+    function selectStudentClass(className) {
+      selectedClass = className;
+      const btn26 = document.getElementById('class-btn-2-6');
+      const btn35 = document.getElementById('class-btn-3-5');
+
+      [btn26, btn35].forEach(btn => {
+        btn.classList.remove('border-purple-600', 'bg-purple-600', 'text-white', 'shadow-md');
+        btn.classList.add('border-purple-200/90', 'bg-white', 'text-[#3E3256]');
+      });
+
+      const activeBtn = className === 'Lớp 2-6' ? btn26 : btn35;
+      if (activeBtn) {
+        activeBtn.classList.remove('border-purple-200/90', 'bg-white', 'text-[#3E3256]');
+        activeBtn.classList.add('border-purple-600', 'bg-purple-600', 'text-white', 'shadow-md');
+      }
+      document.getElementById('submit-error-msg').classList.add('hidden');
+    }
+
+    async function submitScoreToSheet() {
+      if (hasSubmittedScore) return;
+
+      const nameInput = document.getElementById('student-name');
+      const errorEl = document.getElementById('submit-error-msg');
+      const submitBtn = document.getElementById('submit-sheet-btn');
+      const studentName = (nameInput.value || '').trim();
+
+      if (!studentName) {
+        errorEl.textContent = '⚠️ Em vui lòng nhập Họ và tên trước khi gửi điểm nhé!';
+        errorEl.classList.remove('hidden');
+        nameInput.focus();
+        return;
+      }
+
+      if (!selectedClass) {
+        errorEl.textContent = '⚠️ Em vui lòng chọn lớp học của mình (Lớp 2-6 hoặc Lớp 3-5) nhé!';
+        errorEl.classList.remove('hidden');
+        return;
+      }
+
+      errorEl.classList.add('hidden');
+
+      const pct = Math.round((officialScore / TOTAL_ITEMS) * 100);
+      const scale10 = ((officialScore / TOTAL_ITEMS) * 10).toFixed(1);
+      const wrongListText = wrongItems.length > 0
+        ? wrongItems.map(i => i.fullPhrase).join(', ')
+        : 'Không sai câu nào';
+
+      const payload = {
+        sheetName: GAME_SHEET_NAME,
+        studentName: studentName,
+        studentClass: selectedClass,
+        scoreRaw: `${officialScore}/${TOTAL_ITEMS}`,
+        score10: scale10,
+        accuracy: `${pct}%`,
+        wrongWords: wrongListText
+      };
+
+      submitBtn.disabled = true;
+      submitBtn.innerHTML = '<span>⏳ Đang gửi điểm về bảng tính...</span>';
+
+      try {
+        await fetch(GOOGLE_SCRIPT_URL, {
+          method: 'POST',
+          mode: 'no-cors',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify(payload)
+        });
+
+        hasSubmittedScore = true;
+        playCorrectSound();
+        document.getElementById('submit-form-fields').classList.add('hidden');
+        document.getElementById('submit-success-box').classList.remove('hidden');
+        document.getElementById('submit-success-detail').innerHTML =
+          `Học sinh: <strong>${escapeHtml(studentName)}</strong> • Ca học: <strong>${escapeHtml(selectedClass)}</strong> • Điểm: <strong>${scale10}/10 (${officialScore}/${TOTAL_ITEMS})</strong> đã được lưu vào Sheet <strong>"${escapeHtml(GAME_SHEET_NAME)}"</strong>.`;
+      } catch (err) {
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = '<span>Thử gửi lại điểm →</span>';
+        errorEl.textContent = '⚠️ Có lỗi kết nối mạng. Em hãy kiểm tra lại Internet và bấm gửi lại nhé!';
+        errorEl.classList.remove('hidden');
+      }
+    }
+
+    /* =========================================================================
+       8. GLOBAL ENTER KEY LISTENER
        ========================================================================= */
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.repeat) return;
+
+      // Cho phép gõ Enter bình thường trong ô nhập tên học sinh ở màn hình tổng kết
+      if (document.activeElement && document.activeElement.id === 'student-name') {
+        e.preventDefault();
+        submitScoreToSheet();
+        return;
+      }
 
       e.preventDefault();
 
@@ -1601,7 +1796,7 @@
     });
 
     /* =========================================================================
-       8. INITIALIZE ON PAGE LOAD
+       9. INITIALIZE ON PAGE LOAD
        ========================================================================= */
     window.addEventListener('DOMContentLoaded', () => {
       showScreen('start-screen');
