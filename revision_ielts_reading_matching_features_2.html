@@ -104,23 +104,33 @@
       0%, 100% { box-shadow: 0 0 0 0 rgba(124, 99, 169, 0.35); }
       50% { box-shadow: 0 0 0 8px rgba(124, 99, 169, 0); }
     }
-    .is-speaking {
-      animation: speakPulse 1s infinite;
-    }
 
     /* Highlighted blank slot inside phrase template */
     .blank-slot {
-      display: inline-block;
-      min-width: 120px;
-      padding: 4px 18px;
-      margin: 0 4px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 118px;
+      height: 44px;
+      padding: 0 16px;
+      margin: 4px 8px;
       border-radius: 14px;
       background: linear-gradient(180deg, #FFFBEB 0%, #FEF3C7 100%);
       border: 2.5px dashed #D97706;
-      color: #B45309;
-      font-weight: 800;
-      letter-spacing: 0.1em;
-      vertical-align: baseline;
+      vertical-align: middle;
+    }
+
+    .blank-slot.single-word {
+      min-width: 170px;
+      padding: 0 20px;
+    }
+
+    .blank-slot-line {
+      display: block;
+      width: 100%;
+      height: 3.5px;
+      border-radius: 999px;
+      background-color: #B45309;
     }
 
     /* Target word yellow highlight in revealed answer */
@@ -179,7 +189,7 @@
           </p>
         </div>
 
-        <!-- Right Controls: Streak & Sound Toggle (Score is strictly hidden during play & review) -->
+        <!-- Right Controls: Streak & Sound Toggle -->
         <div class="flex items-center gap-2 sm:gap-2.5">
           <div class="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-amber-50/90 border border-amber-200/70 text-amber-800" title="Chuỗi trả lời đúng liên tiếp">
             <span class="text-sm">🔥</span>
@@ -298,7 +308,7 @@
           </div>
         </div>
 
-        <!-- Phrase / Word Template with Highlighted Blank Slot -->
+        <!-- Phrase / Word Template with Single Continuous Blank Slot -->
         <div class="text-center py-6 px-4 sm:px-6 rounded-2xl bg-[#FDFBF7] border border-amber-200/70 mb-6">
           <div id="q-template" class="text-xl sm:text-2xl md:text-[28px] font-extrabold text-[#2D2640] leading-relaxed tracking-tight"></div>
         </div>
@@ -313,7 +323,7 @@
               autocorrect="off"
               autocapitalize="off"
               spellcheck="false"
-              placeholder="Nhập từ còn thiếu vào đây..."
+              placeholder="Nhập đáp án vào đây..."
               class="flex-1 w-full px-5 py-3.5 rounded-2xl text-lg sm:text-xl font-bold text-slate-800 bg-white border-2 border-purple-200/90 focus:border-purple-500 focus:ring-4 focus:ring-purple-100 outline-none transition-all placeholder:text-slate-400 placeholder:font-normal"
             />
             <button
@@ -917,7 +927,6 @@
        ========================================================================= */
     const TOTAL_ITEMS = VOCAB_DATA.length; // 33
 
-    // Primary finite state machine: 'start' | 'playing' | 'review_intro' | 'finished'
     let gameState = 'start';
     let hasCheckedCurrent = false;
     let isReviewPhase = false;
@@ -926,7 +935,7 @@
     let currentIndex = 0;
     let currentItem = null;
 
-    let officialScore = TOTAL_ITEMS; // Starts at 33, -1 per wrong answer in Round 1
+    let officialScore = TOTAL_ITEMS;
     let correctRound1 = 0;
     let wrongItems = [];
     let reviewTotal = 0;
@@ -955,14 +964,13 @@
       return audioCtx;
     }
 
-    /** Bright harmonic chime for correct answers */
     function playCorrectSound() {
       if (!soundEnabled) return;
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5 - E5 - G5 - C6
+        const notes = [523.25, 659.25, 783.99, 1046.50];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -981,14 +989,13 @@
       } catch (_) {}
     }
 
-    /** Gentle low tone for incorrect answers */
     function playWrongSound() {
       if (!soundEnabled) return;
       try {
         const ctx = getAudioContext();
         if (!ctx) return;
         const now = ctx.currentTime;
-        const notes = [246.94, 196.00]; // B3 -> G3
+        const notes = [246.94, 196.00];
         notes.forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
@@ -1007,7 +1014,6 @@
       } catch (_) {}
     }
 
-    /** Load natural English voice (en-US / en-GB) */
     function loadPreferredVoice() {
       if (!('speechSynthesis' in window)) return;
       const voices = window.speechSynthesis.getVoices();
@@ -1027,7 +1033,6 @@
       window.speechSynthesis.onvoiceschanged = loadPreferredVoice;
     }
 
-    /** Convert abbreviations sth -> something, sb -> somebody before speaking */
     function prepareTtsText(text) {
       return String(text || '')
         .replace(/\bsth\b/gi, 'something')
@@ -1035,7 +1040,6 @@
         .trim();
     }
 
-    /** Speak ONLY the clean English word/phrase/idiom */
     function speakPhrase(rawText, isManual = false) {
       if (!isManual && !soundEnabled) return;
       if (!('speechSynthesis' in window) || !rawText) return;
@@ -1175,7 +1179,6 @@
        5. HELPERS
        ========================================================================= */
 
-    /** Fisher-Yates shuffle returning a new randomized copy */
     function shuffleArray(array) {
       const copy = [...array];
       for (let i = copy.length - 1; i > 0; i--) {
@@ -1207,8 +1210,12 @@
     function renderBlankPromptHtml(item) {
       const before = escapeHtml(item.phraseBefore);
       const after = escapeHtml(item.phraseAfter);
-      const slotText = item.wordCount > 1 ? '_____ _____' : '_______';
-      return `${before}<span class="blank-slot">${slotText}</span>${after}`;
+      const count = Math.max(1, Number(item.wordCount) || 1);
+      const slotClass = count === 1 ? 'blank-slot single-word' : 'blank-slot';
+      const blanksHtml = Array.from({ length: count }, (_, idx) =>
+        `<span class="${slotClass}" aria-label="Chỗ trống ${idx + 1}"><span class="blank-slot-line"></span></span>`
+      ).join('');
+      return `${before}${blanksHtml}${after}`;
     }
 
     function renderHighlightedAnswerHtml(item) {
@@ -1262,7 +1269,6 @@
       }
     }
 
-    /** Starts a fresh Round 1 with all 33 items shuffled via Fisher-Yates */
     function startGame() {
       if (ttsTimerId) clearTimeout(ttsTimerId);
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
@@ -1290,7 +1296,6 @@
       renderCurrentQuestion();
     }
 
-    /** Renders currentItem onto the question card and auto-focuses input */
     function renderCurrentQuestion() {
       const card = document.getElementById('game-card');
       hasCheckedCurrent = false;
@@ -1328,7 +1333,6 @@
       }, 40);
     }
 
-    /** Checks the typed answer, plays SFX + TTS, updates state, and blurs focus */
     function checkAnswer() {
       if (gameState !== 'playing' || hasCheckedCurrent) return;
 
@@ -1351,7 +1355,6 @@
       const item = currentItem;
       const isCorrect = isAnswerMatch(rawValue, item);
 
-      // Lock input & button while preserving student's exact spelling
       inputEl.disabled = true;
       const checkBtn = document.getElementById('check-btn');
       checkBtn.disabled = true;
@@ -1363,7 +1366,6 @@
         isCorrect ? 'bg-emerald-50/40' : 'bg-rose-50/40'
       );
 
-      // Update score / review queue
       const statusBadge = document.getElementById('status-badge');
       if (!isReviewPhase) {
         if (isCorrect) {
@@ -1379,7 +1381,6 @@
           statusBadge.className = 'px-3 py-1 rounded-full text-xs font-bold shrink-0 bg-rose-100 text-rose-700 border border-rose-200';
         }
       } else {
-        // Review Phase: score locked; wrong item goes to the back of the queue
         if (isCorrect) {
           streak++;
           reviewMastered++;
@@ -1395,7 +1396,6 @@
         }
       }
 
-      // Render inline feedback banner
       const banner = document.getElementById('result-banner');
       const titleEl = document.getElementById('result-title');
       const preserveEl = document.getElementById('user-answer-preserve');
@@ -1422,11 +1422,9 @@
           `<span class="text-slate-600 text-sm">→ Đáp án đúng:</span> <span class="font-extrabold text-emerald-800 bg-emerald-100/90 px-2.5 py-0.5 rounded-lg ml-1">${safeCorrect}</span>`;
       }
 
-      // Reveal full phrase with gold highlight + IPA
       document.getElementById('revealed-phrase').innerHTML = renderHighlightedAnswerHtml(item);
       document.getElementById('revealed-ipa').textContent = item.ipa;
 
-      // Dynamic Next button label
       const nextBtnText = document.getElementById('next-btn-text');
       if (!isReviewPhase && currentIndex === TOTAL_ITEMS - 1) {
         nextBtnText.textContent = wrongItems.length > 0
@@ -1440,7 +1438,6 @@
 
       document.getElementById('feedback-panel').classList.remove('hidden');
 
-      // Blur active element so next Enter cleanly triggers nextQuestion()
       if (document.activeElement) {
         document.activeElement.blur();
       }
@@ -1448,7 +1445,6 @@
 
       updateHeaderUI();
 
-      // Auto-pronounce ONLY the fullPhrase cleanly after SFX
       if (ttsTimerId) clearTimeout(ttsTimerId);
       ttsTimerId = setTimeout(() => {
         if (gameState === 'playing' && hasCheckedCurrent && currentItem === item) {
@@ -1457,7 +1453,6 @@
       }, 260);
     }
 
-    /** Advances to the next question, review intro, or final summary screen */
     function nextQuestion() {
       if (gameState !== 'playing' || !hasCheckedCurrent) return;
 
@@ -1486,7 +1481,6 @@
       }
     }
 
-    /** Shows mandatory retry intro screen (score still hidden) */
     function showReviewIntro() {
       gameState = 'review_intro';
       hasCheckedCurrent = false;
@@ -1500,7 +1494,6 @@
       updateHeaderUI();
     }
 
-    /** Begins the mandatory review phase with shuffled wrong items */
     function startReviewPhase() {
       gameState = 'playing';
       isReviewPhase = true;
@@ -1519,7 +1512,6 @@
       renderCurrentQuestion();
     }
 
-    /** Displays final official score & summary after 100% completion */
     function showSummaryScreen() {
       gameState = 'finished';
       hasCheckedCurrent = false;
@@ -1588,7 +1580,7 @@
     }
 
     /* =========================================================================
-       7. GLOBAL ENTER KEY LISTENER (ON WINDOW — INDEPENDENT OF FOCUS)
+       7. GLOBAL ENTER KEY LISTENER
        ========================================================================= */
     window.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.repeat) return;
